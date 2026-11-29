@@ -1,1 +1,49 @@
-Welcome to the RustViewer wiki!
+# RustViewer Wiki
+
+[中文](https://github.com/blueokanna/RustViewer/wiki/Home-ZH)
+
+## Windows x64 downloads
+
+The Windows x64 workflow runs Rust and Flutter tests and checks the MSI and portable executable against the same compiled bundle. On GitHub Releases, choose the MSI for installation or the portable executable to run without installation. Both packages are unsigned. `SHA256SUMS` and `package-verification.json` identify the published files and the commit used to build them. [Releases](https://github.com/blueokanna/RustViewer/releases) · [Build runs](https://github.com/blueokanna/RustViewer/actions/workflows/windows.yml)
+
+## Connect two devices
+
+### Direct address
+
+Enable **Direct IP access** on the receiving device and allow UDP traffic on its direct-access port. From the share menu, select **Direct IP Access · QUIC** and choose an address reachable from the controlling device. Paste the address into the controlling device’s connection field and authenticate. The address carries the receiver’s Ed25519 peer identity. Exchange it over a trusted channel.
+
+The port defaults to `21118` and is shared by the UDP/QUIC and TCP listeners. Stopping the receiving service disables both listeners. Disabling UDP also disables QUIC. Explicit QUIC addresses require direct reachability and a connection without a configured proxy or forced relay. For TCP, enter the receiver’s reachable host and port or a Multiaddr such as `/ip4/192.0.2.10/tcp/21118`.
+
+### Device ID and self-hosted relay
+
+Open **ID/Relay Server** on both devices and enter the address of your rendezvous server and its public key from `id_ed25519.pub`. A distributor can supply these defaults at build time. Enter the remote ID or paste its `RV1:` invitation, choose **Connect**, and authenticate. The client can fall back to the configured relay when a direct path fails. **Connect via relay** requests that route explicitly. RustViewer provides no hosted relay.
+
+To use native QUIC, connect with the address from **Direct IP Access · QUIC**. Device-ID and `RV1:` connections use the configured rendezvous service to negotiate their transport.
+
+## Network options
+
+In the desktop service’s `RustViewer2.toml` configuration, the following keys belong under `[options]`. Use the service account’s configuration if the application is installed as a service. Stop the application and service before editing the file, then restart. On an installed desktop, an administrator can also set an option using `rustviewer --option <key> <value>`.
+
+| Option | Value |
+| --- | --- |
+| `direct-dns-server` | A self-hosted DNS server that accepts DNS over TCP. Use an IP address and port such as `192.0.2.53:53` or `[2001:db8::53]:53`. RustViewer uses it to query A and AAAA for direct TCP hostnames. Leave it empty to use system resolution. When a proxy is configured, the existing proxy route handles the target. |
+| `ice-servers` | Comma-separated STUN or TURN URLs supplied by the operator, for example `stun:stun.example.org:3478`. The empty setting supplies zero STUN and TURN servers. |
+
+## Configure a distribution
+
+| Setting | Where to set it | Value |
+| --- | --- | --- |
+| `RUSTVIEWER_RENDEZVOUS_SERVER` | Environment when compiling the Rust core | Default rendezvous host, optionally with a port |
+| `RUSTVIEWER_RENDEZVOUS_KEY` | Rust build environment | Public key for that server |
+| `RUSTVIEWER_PUBLIC_SERVICE_DOMAIN` | Rust build environment | Public service domain for API routing decisions |
+| `RUSTVIEWER_RELEASE_REPOSITORY` | Rust build environment | GitHub `owner/repository` for release discovery |
+| `RUSTVIEWER_DOCS_URL` | Rust build environment | HTTPS URL for the documentation home |
+| `RUSTVIEWER_WAYLAND_KEYBOARD_HELP_URL` | Flutter `--dart-define` | HTTPS page linked by the Wayland keyboard consent dialog |
+
+The project README lists build instructions and verification commands. [Project README](https://github.com/blueokanna/RustViewer/blob/47f78b6f7738841c6bc740e348a1e7007c8a5bcf/README.md)
+
+## Upgrade with an existing configuration
+
+Keep your TOML configuration and peer files when upgrading. RustViewer reads saved options, encrypted address books and trusted-device records. Leave the `.download` and `.digest` files together beside an unfinished transfer. The receiver checks the source size and modification time before offering to resume.
+
+The Windows x64 QUIC build and older Windows, Android and Linux verification records are organized by Cargo lockfile. [Build verification](https://github.com/blueokanna/RustViewer/wiki/native-sources#build-verification--%E6%9E%84%E5%BB%BA%E9%AA%8C%E8%AF%81)

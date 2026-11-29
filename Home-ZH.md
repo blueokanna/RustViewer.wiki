@@ -1,0 +1,49 @@
+# RustViewer 使用指南
+
+[English](https://github.com/blueokanna/RustViewer/wiki/Home)
+
+## Windows x64 下载
+
+Windows x64 工作流运行 Rust 和 Flutter 测试，并以同一套编译产物为基准逐文件核验 MSI 与便携版。安装请选择 MSI，免安装运行请选择便携 EXE。两种包均未签名。`SHA256SUMS` 和 `package-verification.json` 记录发行文件的校验值与构建提交。[发行版本](https://github.com/blueokanna/RustViewer/releases) · [构建记录](https://github.com/blueokanna/RustViewer/actions/workflows/windows.yml)
+
+## 连接两台设备
+
+### 地址直连
+
+在受控端启用「直接 IP 访问」，并放行直连端口的 UDP 流量。从分享菜单选择「直接 IP 访问 · QUIC」，选择控制端可达的地址。将地址粘贴到控制端的连接输入框并完成认证。地址包含受控端的 Ed25519 对端身份，请通过可信渠道交换。
+
+UDP/QUIC 与 TCP 监听使用相同端口，默认端口为 `21118`。停止受控端服务会关闭两种监听，禁用 UDP 也会关闭 QUIC。显式 QUIC 地址要求网络直接可达，且连接未配置代理或强制中继。使用 TCP 时，输入受控端可达的主机和端口，或使用 `/ip4/192.0.2.10/tcp/21118` 形式的 Multiaddr。
+
+### 设备 ID 与自建中继
+
+在两端打开「ID/中继服务器」，填写会合服务器地址及 `id_ed25519.pub` 中的公钥。发行方可在构建时提供默认值。在控制端输入远端设备 ID，或粘贴其 `RV1:` 邀请码，选择「连接」并完成认证。直连失败后可回退到已配置的中继。「通过中继连接」会主动请求该路径。RustViewer 不提供托管中继。
+
+要使用原生 QUIC，请通过「直接 IP 访问 · QUIC」分享的地址连接。设备 ID 和 `RV1:` 邀请连接通过配置的会合服务协商传输方式。
+
+## 网络选项
+
+以下键位于桌面服务配置文件 `RustViewer2.toml` 的 `[options]` 节。以系统服务方式安装时，请使用服务账户的配置。编辑文件前先退出应用并停止服务，编辑后重新启动。桌面安装版也支持管理员通过 `rustviewer --option <键> <值>` 设置选项。
+
+| 选项 | 值 |
+| --- | --- |
+| `direct-dns-server` | 支持 TCP DNS 的自建服务器。填写 IP 和端口，例如 `192.0.2.53:53` 或 `[2001:db8::53]:53`。RustViewer 通过它查询 TCP 直连域名的 A 和 AAAA 记录。留空使用系统解析。启用代理时由现有代理路径处理目标地址。 |
+| `ice-servers` | 逗号分隔的自配 STUN 或 TURN URL，例如 `stun:stun.example.org:3478`。留空时不配置 STUN 或 TURN 服务器。 |
+
+## 配置发行版
+
+| 设置 | 设置位置 | 值 |
+| --- | --- | --- |
+| `RUSTVIEWER_RENDEZVOUS_SERVER` | 编译 Rust 核心时的环境变量 | 默认会合主机，可含端口 |
+| `RUSTVIEWER_RENDEZVOUS_KEY` | Rust 构建环境 | 对应服务器的公钥 |
+| `RUSTVIEWER_PUBLIC_SERVICE_DOMAIN` | Rust 构建环境 | 参与 API 路由判断的公共服务域名 |
+| `RUSTVIEWER_RELEASE_REPOSITORY` | Rust 构建环境 | 发现发行包使用的 GitHub `所有者/仓库名` |
+| `RUSTVIEWER_DOCS_URL` | Rust 构建环境 | 文档首页的 HTTPS 地址 |
+| `RUSTVIEWER_WAYLAND_KEYBOARD_HELP_URL` | Flutter 的 `--dart-define` | Wayland 键盘授权对话框所链接的 HTTPS 帮助页 |
+
+项目说明提供构建步骤和验证命令。[项目说明](https://github.com/blueokanna/RustViewer/blob/47f78b6f7738841c6bc740e348a1e7007c8a5bcf/README-ZH.md)
+
+## 保留已有配置升级
+
+升级时保留 TOML 配置和对端配置文件。RustViewer 可以读取已有选项、加密通讯录和可信设备记录。未完成的传输应把 `.download` 和 `.digest` 保留在目标文件旁边。接收端核对源文件大小和修改时间后，才会提示是否续传。
+
+Windows x64 QUIC 构建及早期 Windows、Android 和 Linux 验证记录按 Cargo 锁文件归档。[构建验证](https://github.com/blueokanna/RustViewer/wiki/native-sources#build-verification--%E6%9E%84%E5%BB%BA%E9%AA%8C%E8%AF%81)
