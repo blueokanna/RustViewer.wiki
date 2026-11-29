@@ -1,6 +1,6 @@
 # RustViewer 使用指南
 
-[English](https://github.com/blueokanna/RustViewer/wiki/Home)
+[English](https://github.com/blueokanna/RustViewer/wiki)
 
 ## Windows x64 下载
 
@@ -19,6 +19,14 @@ UDP/QUIC 与 TCP 监听使用相同端口，默认端口为 `21118`。停止受�
 在两端打开「ID/中继服务器」，填写会合服务器地址及 `id_ed25519.pub` 中的公钥。发行方可在构建时提供默认值。在控制端输入远端设备 ID，或粘贴其 `RV1:` 邀请码，选择「连接」并完成认证。直连失败后可回退到已配置的中继。「通过中继连接」会主动请求该路径。RustViewer 不提供托管中继。
 
 要使用原生 QUIC，请通过「直接 IP 访问 · QUIC」分享的地址连接。设备 ID 和 `RV1:` 邀请连接通过配置的会合服务协商传输方式。
+
+会合服务器能按设备 ID 找到受控端时，知道该 ID 的人可以发起会话请求。受控端先执行自身的批准和密码策略，再授予访问权限。Windows 应用优先取运行中服务的 ID，也可回退到本地配置。主页和关于页以一致的空格分组显示 ID，复制时使用无空格的原始值。[验证记录](https://github.com/blueokanna/RustViewer/wiki/native-sources#desktop-navigation-and-device-id--桌面导航与设备-id)
+
+## Windows 桌面
+
+![Windows 深色主题主页](https://raw.githubusercontent.com/blueokanna/RustViewer/db5c8a47d85f10c7fa4a8084b3af53835e4363df/res/screenshots/windows-home-zh-cn.png)
+
+![Windows 深色主题设置与关于页](https://raw.githubusercontent.com/blueokanna/RustViewer/db5c8a47d85f10c7fa4a8084b3af53835e4363df/res/screenshots/windows-about-zh-cn.png)
 
 ## 网络选项
 
@@ -40,10 +48,10 @@ UDP/QUIC 与 TCP 监听使用相同端口，默认端口为 `21118`。停止受�
 | `RUSTVIEWER_DOCS_URL` | Rust 构建环境 | 文档首页的 HTTPS 地址 |
 | `RUSTVIEWER_WAYLAND_KEYBOARD_HELP_URL` | Flutter 的 `--dart-define` | Wayland 键盘授权对话框所链接的 HTTPS 帮助页 |
 
-项目说明提供构建步骤和验证命令。[项目说明](https://github.com/blueokanna/RustViewer/blob/47f78b6f7738841c6bc740e348a1e7007c8a5bcf/README-ZH.md)
+项目说明提供构建步骤和验证命令。[项目说明](https://github.com/blueokanna/RustViewer/blob/db5c8a47d85f10c7fa4a8084b3af53835e4363df/README-ZH.md)
 
 ## 保留已有配置升级
 
-升级时保留 TOML 配置和对端配置文件。RustViewer 可以读取已有选项、加密通讯录和可信设备记录。未完成的传输应把 `.download` 和 `.digest` 保留在目标文件旁边。接收端核对源文件大小和修改时间后，才会提示是否续传。
+升级时保留 TOML 配置和对端配置文件。桌面应用保留已有设备 ID，并读取已保存的选项与可信设备记录。当前源码中的设备管理提供最近会话、收藏和局域网发现，已移除继承的账户登录入口。未完成的传输应把 `.download` 和 `.digest` 保留在目标文件旁边。接收端核对源文件大小和修改时间后，才会提示是否续传。
 
-Windows x64 QUIC 构建及早期 Windows、Android 和 Linux 验证记录按 Cargo 锁文件归档。[构建验证](https://github.com/blueokanna/RustViewer/wiki/native-sources#build-verification--%E6%9E%84%E5%BB%BA%E9%AA%8C%E8%AF%81)
+Windows x64 QUIC 构建及早期 Windows、Android 和 Linux 验证记录按 Cargo 锁文件归档。[构建验证](https://github.com/blueokanna/RustViewer/wiki/native-sources#build-verification--构建验证)
