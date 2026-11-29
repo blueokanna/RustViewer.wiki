@@ -57,6 +57,10 @@ RustViewer implements Windows input desktop detection and thread attachment in R
 
 RustViewer 使用 Rust 调用 Win32，检测输入桌面并绑定工作线程。本机 Windows 交互测试验证了工作线程切换到输入桌面、重复调用时保持绑定，以及恢复线程原桌面。来源审查仍列有继承的会合与会话协议、源自 VNC 的进程令牌选择、源自 MediaPortal 的安装器代码，以及上表中的源码快照。[Windows 桌面实现](https://github.com/blueokanna/RustViewer/blob/a2c5a16d60d6f44fb8fe22efdcd7cb910a45028c/src/platform/windows/desktop.rs) · [会合协议](https://github.com/blueokanna/RustViewer/blob/a2c5a16d60d6f44fb8fe22efdcd7cb910a45028c/libs/hbb_common/protos/rendezvous.proto) · [会话协议](https://github.com/blueokanna/RustViewer/blob/a2c5a16d60d6f44fb8fe22efdcd7cb910a45028c/libs/base/protos/message.proto) · [Windows 服务代码](https://github.com/blueokanna/RustViewer/blob/a2c5a16d60d6f44fb8fe22efdcd7cb910a45028c/src/platform/windows.cc) · [MSI 工程](https://github.com/blueokanna/RustViewer/blob/a2c5a16d60d6f44fb8fe22efdcd7cb910a45028c/res/msi/README.md)
 
+Windows session enumeration, username lookup and lock-state queries use the Unicode Win32 Remote Desktop Services APIs directly from Rust. A local interactive test confirmed the active console session, its username and its entry in the session picker. RDP and Citrix session selection still need interactive coverage. [Windows session implementation](https://github.com/blueokanna/RustViewer/blob/cec471f60dcf0389c438c297814d75b35ed28712/src/platform/windows/session.rs)
+
+Windows 会话枚举、用户名查询和锁屏状态查询由 Rust 直接调用 Win32 远程桌面服务的 Unicode API。本机交互测试核对了当前控制台会话、用户名和会话选择器中的条目。RDP 与 Citrix 会话选择仍待交互验证。[Windows 会话实现](https://github.com/blueokanna/RustViewer/blob/cec471f60dcf0389c438c297814d75b35ed28712/src/platform/windows/session.rs)
+
 ## Build verification · 构建验证
 
 ### GitHub-hosted Windows x64 release · GitHub 托管 Windows x64 发行版
@@ -69,15 +73,19 @@ The Windows build passed 500 Rust library tests with five ignored, three isolate
 
 Windows 构建通过了 500 项 Rust 库测试，另有 5 项忽略。3 项隔离子进程检查和 120 项 Flutter 测试也通过了。同一提交的 push 运行另行通过了编译、测试和打包。[发行构建与测试](https://github.com/blueokanna/RustViewer/actions/runs/46258976858/job/141334039796) · [Push 运行](https://github.com/blueokanna/RustViewer/actions/runs/46258975622)
 
-After publication, a separate Windows check downloaded all four assets from their public URLs. It matched their SHA-256 digests against GitHub metadata and verified the three entries in `SHA256SUMS`. It compared all 38 files in each package with the build receipt and ran `--version` from the downloaded MSI's extracted executable. Both packages reported `NotSigned`. [Checksums](https://github.com/blueokanna/RustViewer/releases/download/v1.0.0%2B68/SHA256SUMS)
+After publication, a separate Windows check downloaded all four assets from their public URLs. It matched their SHA-256 digests against GitHub metadata and verified the three entries in `SHA256SUMS`. It compared all 38 files in each package with the build receipt and ran `--version` from the downloaded MSI's extracted executable. The downloaded portable launcher also extracted all 38 files into an empty cache and started the bundled executable, which reported `1.0.0`. The original cache was restored after the check. Both packages reported `NotSigned`. [Checksums](https://github.com/blueokanna/RustViewer/releases/download/v1.0.0%2B68/SHA256SUMS)
 
-发行版公开后，在 Windows 本机从公开网址下载全部四项资产，对照 GitHub 元数据核验 SHA-256，并验证了 `SHA256SUMS` 中的三项记录。两个包各自的 38 个文件均与构建报告一致。下载的 MSI 解包后再次运行了 `--version`。两个包的签名状态均为 `NotSigned`。[校验值](https://github.com/blueokanna/RustViewer/releases/download/v1.0.0%2B68/SHA256SUMS)
+发行版公开后，在 Windows 本机从公开网址下载全部四项资产，对照 GitHub 元数据核验 SHA-256，并验证了 `SHA256SUMS` 中的三项记录。两个包各自的 38 个文件均与构建报告一致。下载的 MSI 解包后再次运行了 `--version`。下载的便携启动器也在空缓存中解包了全部 38 个文件，启动后输出 `1.0.0`，核验结束后恢复了原缓存。两个包的签名状态均为 `NotSigned`。[校验值](https://github.com/blueokanna/RustViewer/releases/download/v1.0.0%2B68/SHA256SUMS)
 
 The receipt hashes the Windows checkout of both lockfiles. The published `Cargo.lock` hash `093d3960…ef53` matches the CRLF form of the tagged source file. Its LF form hashes to `360c1478…756b`. [Package receipt](https://github.com/blueokanna/RustViewer/releases/download/v1.0.0%2B68/package-verification.json) · [Tagged Cargo.lock](https://github.com/blueokanna/RustViewer/blob/c108382391df37f7e43283190d73b2b81a9dcd2a/Cargo.lock)
 
 验证报告记录 Windows 检出的两份锁文件的哈希。发行版 `Cargo.lock` 的哈希 `093d3960…ef53` 与标签源码的 CRLF 形式一致，LF 形式的哈希为 `360c1478…756b`。[打包验证报告](https://github.com/blueokanna/RustViewer/releases/download/v1.0.0%2B68/package-verification.json) · [标签指向的 Cargo.lock](https://github.com/blueokanna/RustViewer/blob/c108382391df37f7e43283190d73b2b81a9dcd2a/Cargo.lock)
 
 ### Current source · 当前源码
+
+The local Windows x64 Release build passed 125 Flutter tests with its native core loaded. The keyboard layout chooser regression checks selected semantics, the pressed shape, keyboard activation and preservation of the selected layout when a change is rejected. Targeted analysis reported zero findings. [Keyboard layout test](https://github.com/blueokanna/RustViewer/blob/a899437403666e9925baad27d4c010048e75500c/flutter/test/viewer_motion_test.dart)
+
+本机 Windows x64 Release 构建加载同次编译的原生核心，通过 125 项 Flutter 测试。键盘布局选择器的回归覆盖选中语义、按压形状、键盘激活，以及切换被拒绝时保留原选项。定向静态分析结果为 0 条发现。[键盘布局测试](https://github.com/blueokanna/RustViewer/blob/a899437403666e9925baad27d4c010048e75500c/flutter/test/viewer_motion_test.dart)
 
 At lock `360c1478…756b`, the Windows x64 production-entry test obtained the QUIC share address through local IPC, exercised proxy and forced-relay policy, rejected an incorrect host identity and password, verified canonical address persistence, and checked listener release when UDP was disabled. It decoded a 1920 × 1080 VP8 desktop frame after authentication. The controller and host ran on one machine and connected over the host’s LAN address. A local TCP DNS fixture answered A and AAAA queries before the client reached the TCP login challenge. The local log is `rv-direct-native-session-crypto.log`. [Production-entry test](https://github.com/blueokanna/RustViewer/blob/47f78b6f7738841c6bc740e348a1e7007c8a5bcf/src/peer_direct.rs)
 
